@@ -1,5 +1,9 @@
 import { pullRequestFilterProjects } from "@t3tools/client-runtime/pull-request-project-filter";
-import { parsePullRequestQuery } from "@t3tools/client-runtime/pull-request-query";
+import {
+  boundPullRequestFilters,
+  combinePullRequestFilters,
+  parsePullRequestQuery,
+} from "@t3tools/client-runtime/pull-request-query";
 import {
   ProjectId,
   resolvePullRequestAuthorFilter,
@@ -12,6 +16,7 @@ import {
 } from "@t3tools/contracts";
 import { msg, plural, part } from "gt-react-native";
 import type { PullRequestListControls } from "../../persistence/mobile-preferences";
+import { foldPullRequestCompletionSearch } from "@t3tools/shared/pullRequestComposerTrigger";
 import { compareTimestamps } from "../../lib/time";
 import { m, type MessageResolver } from "../../i18n/messages";
 
@@ -324,7 +329,7 @@ export function pullRequestListInput(
   return {
     state: controls.state,
     involvement: controls.involvement,
-    filters: { ...controls.filters, ...parsed.filters },
+    filters: boundPullRequestFilters(combinePullRequestFilters(controls.filters, parsed.filters)),
     limit: PR_LIST_PAGE_SIZE,
     ...(controls.projectId ? { projectId: ProjectId.make(controls.projectId) } : {}),
     ...(parsed.text ? { query: parsed.text } : {}),
@@ -370,8 +375,14 @@ export function pullRequestFilterChoices(input: {
   readonly hosted: readonly string[];
   readonly query: string;
 }): readonly string[] {
-  const needle = input.query.trim().toLowerCase();
-  const loaded = input.suggestions.filter((value) => value.toLowerCase().includes(needle));
+  const plain = input.query.trim().toLowerCase();
+  const folded = foldPullRequestCompletionSearch(input.query.trim());
+  // Folding alone composes a stored "cafe\u0301" into "café", which "cafe" no longer reaches.
+  const loaded = input.suggestions.filter(
+    (value) =>
+      value.toLowerCase().includes(plain) ||
+      foldPullRequestCompletionSearch(value).includes(folded),
+  );
   return distinctIgnoringCase([
     ...input.selected,
     // Loaded matches alone could fill the list, so the host's answers get room after the first half.
@@ -440,7 +451,7 @@ export function filterPullRequestList<
   const normalize = (value: string) => value.toLowerCase();
   const parsed = parsePullRequestQuery(query);
   const words = parsed.text.normalize("NFC").toLowerCase().split(/\s+/).filter(Boolean);
-  const filters = { ...controls.filters, ...parsed.filters };
+  const filters = combinePullRequestFilters(controls.filters, parsed.filters);
   const filtered = entries.filter((entry) => {
     if (controls.state !== "all" && entry.state !== controls.state) return false;
     if (controls.projectId && entry.projectId !== controls.projectId) return false;
