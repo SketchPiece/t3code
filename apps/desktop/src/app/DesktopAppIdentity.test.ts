@@ -158,6 +158,23 @@ describe("DesktopAppIdentity", () => {
     ),
   );
 
+  // Helm fork: Helm's development data stays apart from T3 Code's and from Helm's release data.
+  it.effect("uses Helm's own development profile", () =>
+    withIdentity(
+      Effect.gen(function* () {
+        const identity = yield* DesktopAppIdentity.DesktopAppIdentity;
+        assert.equal(
+          yield* identity.resolveUserDataPath,
+          "/Users/alice/Library/Application Support/helm-dev",
+        );
+      }),
+      {
+        legacyPathExists: true,
+        environment: { env: { VITE_DEV_SERVER_URL: "http://localhost:5173" } },
+      },
+    ),
+  );
+
   it.effect.each([{ stage: "Beta", environment: {} }])(
     "uses a valid native User-Agent product name for $stage",
     ({ stage, environment }) => {
