@@ -22,14 +22,9 @@ import { buildDraftThreadRouteParams, buildThreadRouteParams } from "../threadRo
 import { onRemoteCommand } from "./remoteCommands";
 import { requestRemoteSend, setRemoteDictation } from "./remoteComposer";
 
-// Helm fork: acts on Helm Mobile's remote.
-// - "thread.open" shows the thread at its latest messages and brings the window forward (not when
-//   the remote only switches threads).
-// - "composer.insert" does the same and adds the dictated words to the thread's draft.
-// - "composer.attach" does the same and adds a picture the phone uploaded to the draft.
-// A new thread not sent yet is opened and typed into as its draft.
-// - "composer.dictation" shows that the phone is listening for the thread's composer.
-// - "composer.send" sends the thread's draft as if Send were pressed.
+// Helm fork: acts on Helm Mobile's remote (thread.open, composer.insert/attach/dictation/send).
+// Open and insert bring the window forward unless the remote only switches threads. A new
+// thread not sent yet is opened and typed into as its draft.
 // - "timeline.scroll" moves the shown thread's timeline, the remote being a trackpad for it.
 
 /** Asks the open ChatView to scroll: `by` pixels, or to the end when `by` is missing. */
@@ -56,6 +51,7 @@ export function RemoteCommandCoordinator() {
   const navigate = useNavigate();
   const createAssetUrl = useAtomQueryRunner(assetEnvironment.createUrl, { reportFailure: false });
 
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- listens for Helm Mobile's remote commands while mounted.
   useEffect(() => {
     /** Brings the picture's bytes over from the server and adds them to the draft. */
     async function attach(
@@ -81,15 +77,10 @@ export function RemoteCommandCoordinator() {
           ? resolveAssetUrl(connection.httpBaseUrl, result.value.relativeUrl)
           : null;
       if (!url) return fail();
-      let blob: Blob;
-      try {
-        const response = await fetch(url, { signal: AbortSignal.timeout(60_000) });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        blob = await response.blob();
-      } catch {
-        return fail();
-      }
-      if (!blob.type.startsWith("image/")) return fail();
+      const blob = await fetch(url, { signal: AbortSignal.timeout(60_000) })
+        .then((response) => (response.ok ? response.blob() : null))
+        .catch(() => null);
+      if (!blob?.type.startsWith("image/")) return fail();
       const file = new File([blob], command.name, { type: blob.type });
       const id = randomUUID();
       // Already uploaded by the phone: sent (and shared as a draft) without uploading it again.

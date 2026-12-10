@@ -12,12 +12,9 @@ import { Button } from "../components/ui/button";
 import { readDesktopPrimaryBearerToken } from "../environments/primary/desktopAuth";
 import { resolvePrimaryEnvironmentHttpUrl } from "../environments/primary/target";
 
-// Helm fork: asks the owner whether a phone on their tailnet may pair (server
-// side: apps/server/src/helm/tailnetPairRoute.ts). Long-polls the local
-// server while Helm is open; a request the owner never answers expires there
-// after five minutes. Raises a system notification when Helm is in the back.
-// A device on the local network gets a code instead of the credential: after
-// "Allow" the dialog shows it until the device sends it back.
+// Helm fork: asks whether a phone on the tailnet may pair (apps/server/src/helm/tailnetPairRoute.ts).
+// Unanswered requests expire on the server after five minutes. A device on the local network
+// gets a code instead of the credential, shown after "Allow" until the device sends it back.
 
 interface PairRequest {
   readonly id: string;
@@ -74,10 +71,15 @@ export function TailnetPairPrompt() {
   const [answering, setAnswering] = useState(false);
   const notified = useRef(new Set<string>());
 
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- long-polls the local server for pairing requests while mounted.
   useEffect(() => {
     let stopped = false;
     let retry: ReturnType<typeof setTimeout> | undefined;
     const controller = new AbortController();
+    // Server restarting or not a Helm server: try again later.
+    const retryLater = () => {
+      if (!stopped) retry = setTimeout(() => void poll(null), RETRY_MS);
+    };
     const poll = async (after: number | null) => {
       try {
         const response = await primaryFetch(
@@ -85,7 +87,7 @@ export function TailnetPairPrompt() {
           { signal: controller.signal },
           after === null ? undefined : { after: String(after) },
         );
-        if (!response.ok) throw new Error(String(response.status));
+        if (!response.ok) return retryLater();
         const body = (await response.json()) as {
           version: number;
           requests: ReadonlyArray<PairRequest>;
@@ -101,8 +103,7 @@ export function TailnetPairPrompt() {
         }
         void poll(body.version);
       } catch {
-        // Server restarting or not a Helm server: try again later.
-        if (!stopped) retry = setTimeout(() => void poll(null), RETRY_MS);
+        retryLater();
       }
     };
     void poll(null);
@@ -116,25 +117,24 @@ export function TailnetPairPrompt() {
   // A code on screen comes first: someone is typing it on their device right now.
   const shown = codes[0];
   const current = shown ? undefined : requests[0];
-  const answer = async (id: string, approve: boolean) => {
+  const answer = (id: string, approve: boolean) => {
     setAnswering(true);
-    try {
-      const response = await primaryFetch(REQUESTS_PATH, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, approve }),
-      });
-      const answered = (await response.json().catch(() => ({}))) as { code?: string };
-      const request = requests.find((item) => item.id === id);
-      setRequests((list) => list.filter((item) => item.id !== id));
-      setCodes((list) =>
-        approve && answered.code && request
-          ? [...list, { id, label: request.label, address: request.address, code: answered.code }]
-          : list.filter((item) => item.id !== id),
-      );
-    } finally {
-      setAnswering(false);
-    }
+    void primaryFetch(REQUESTS_PATH, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, approve }),
+    })
+      .then(async (response) => {
+        const answered = (await response.json().catch(() => ({}))) as { code?: string };
+        const request = requests.find((item) => item.id === id);
+        setRequests((list) => list.filter((item) => item.id !== id));
+        setCodes((list) =>
+          approve && answered.code && request
+            ? [...list, { id, label: request.label, address: request.address, code: answered.code }]
+            : list.filter((item) => item.id !== id),
+        );
+      })
+      .finally(() => setAnswering(false));
   };
 
   if (shown) {
@@ -148,15 +148,12 @@ export function TailnetPairPrompt() {
               itself once it's in.
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {/* oxlint-disable-next-line shadcn/no-arbitrary-values -- wide spacing keeps the pairing code's digits easy to read aloud. */}
           <div className="py-2 text-center font-mono text-5xl font-semibold tracking-[0.3em] tabular-nums">
             {shown.code}
           </div>
           <AlertDialogFooter>
-            <Button
-              variant="outline"
-              disabled={answering}
-              onClick={() => void answer(shown.id, false)}
-            >
+            <Button variant="outline" disabled={answering} onClick={() => answer(shown.id, false)}>
               Cancel
             </Button>
           </AlertDialogFooter>
@@ -181,11 +178,11 @@ export function TailnetPairPrompt() {
           <Button
             variant="outline"
             disabled={answering}
-            onClick={() => current && void answer(current.id, false)}
+            onClick={() => current && answer(current.id, false)}
           >
             Deny
           </Button>
-          <Button disabled={answering} onClick={() => current && void answer(current.id, true)}>
+          <Button disabled={answering} onClick={() => current && answer(current.id, true)}>
             Allow
           </Button>
         </AlertDialogFooter>

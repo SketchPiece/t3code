@@ -14,17 +14,15 @@ export function ScreenUnlockSetting() {
   const update = bridge?.setScreenUnlockEnabled;
   if (bridge?.getClientPlatform?.() !== "darwin" || !update) return null;
 
-  const apply = async (value: boolean) => {
+  const apply = (value: boolean) => {
     setUpdating(true);
     setError(null);
-    try {
-      await update(value);
-      setEnabled(value);
-    } catch {
-      setError("Couldn't change this setting. Try again.");
-    } finally {
-      setUpdating(false);
-    }
+    void update(value)
+      .then(
+        () => setEnabled(value),
+        () => setError("Couldn't change this setting. Try again."),
+      )
+      .finally(() => setUpdating(false));
   };
 
   return (
@@ -38,7 +36,7 @@ export function ScreenUnlockSetting() {
         <Switch
           checked={enabled}
           disabled={updating}
-          onCheckedChange={(value) => void apply(value)}
+          onCheckedChange={apply}
           aria-label="Unlock Mac from your phone"
         />
       }
