@@ -2,8 +2,6 @@ import * as NodeHttpServerRequest from "@effect/platform-node/NodeHttpServerRequ
 import { AuthTerminalOperateScope } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Effect from "effect/Effect";
-import * as FileSystem from "effect/FileSystem";
-import * as Path from "effect/Path";
 import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
@@ -12,6 +10,7 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { authenticateMediaRequest } from "../auth/http.ts";
 import * as ServerConfig from "../config.ts";
 import { readHelmSetting } from "./helmSettings.ts";
+import { resolveHelmScreenPath } from "./screenPath.ts";
 
 // Helm fork: the screen remote (experimental). This route spawns `native/helm-screen` per phone
 // and relays binary [u8 kind][payload] frames plus JSON text out, and JSON commands in.
@@ -27,29 +26,6 @@ const BEHIND_SLACK_BYTES = 384 * 1024;
 const KEYFRAME_ASK_BYTES = 16 * 1024;
 const MAX_COMMAND_BYTES = 64 * 1024;
 const textDecoder = new TextDecoder();
-
-/** The helper next to the bundled resource monitor, or the dev build in `native/`. */
-export const resolveHelmScreenPath = Effect.fn("helm.screenRemote.resolvePath")(function* (
-  config: ServerConfig.ServerConfig["Service"],
-) {
-  if ((yield* HostProcess.Platform) !== "darwin") return undefined;
-  const environment = yield* HostProcess.Environment;
-  const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const candidates = [
-    environment.HELM_SCREEN_PATH,
-    config.resourceMonitorPath &&
-      path.join(path.dirname(config.resourceMonitorPath), "helm-screen"),
-    path.resolve(import.meta.dirname, "../../../../native/helm-screen/build/helm-screen"),
-    path.resolve(import.meta.dirname, "../../../native/helm-screen/build/helm-screen"),
-  ];
-  for (const candidate of candidates) {
-    if (candidate && (yield* fs.exists(candidate).pipe(Effect.orElseSucceed(() => false)))) {
-      return candidate;
-    }
-  }
-  return undefined;
-});
 
 type Out =
   | { readonly _tag: "binary"; readonly data: Uint8Array }

@@ -26,7 +26,7 @@ import { resolveServerSelfUpdateCapability } from "../cloud/selfUpdate.ts";
 import { resolveServiceLauncherMode } from "../cloud/serviceLauncherClient.ts";
 import * as ServerConfig from "../config.ts";
 import { helmServerUpdateScript } from "../helm/gitSelfUpdate.ts";
-import { resolveHelmScreenPath } from "../helm/screenRemoteRoute.ts";
+import { resolveHelmScreenPath } from "../helm/screenPath.ts";
 import { readHelmSetting } from "../helm/helmSettings.ts";
 import { databaseMigrationHead } from "../persistence/databaseMigrationHead.ts";
 import * as ProcessRunner from "../processRunner.ts";
