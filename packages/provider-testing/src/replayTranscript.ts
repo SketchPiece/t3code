@@ -160,11 +160,19 @@ export function decodeProviderReplayNdjson(
 }
 
 /** Use Path to resolve Windows drive/UNC fixture URLs into native paths. */
+// Helm fork: recordings carry upstream's prompt text, where this build names Helm. Only that prose
+// changes: client names in protocol frames stay as recorded.
+const helmReplayText = (text: string) =>
+  text
+    .replaceAll("you are running in T3 Code through", "you are running in Helm through")
+    .replaceAll("open it in T3 Code's files viewer", "open it in Helm's files viewer")
+    .replaceAll("the T3 server restarted", "the Helm server restarted");
+
 export const readProviderReplayTranscript = Effect.fn("readProviderReplayTranscript")(function* (
   file: URL,
 ) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const text = yield* fs.readFileString(yield* path.fromFileUrl(file));
-  return yield* decodeProviderReplayNdjson(text);
+  return yield* decodeProviderReplayNdjson(helmReplayText(text));
 });
