@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @effect-diagnostics nodeBuiltinImport:off - Node's typed junction API avoids Windows symlink privileges while keeping the probe isolated.
+// oxlint-disable effecttsgo/node-builtin-import -- Node's typed junction API avoids Windows symlink privileges while keeping the probe isolated.
 
 import * as NodeFSP from "node:fs/promises";
 import * as NodeCrypto from "node:crypto";
@@ -3020,7 +3020,10 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
   }
 
   // Helm fork: local signing with the developer's own certificate.
-  if (platform === "mac" && !signed && process.env.HELM_MAC_SIGN_IDENTITY) {
+  const helmSignIdentity = yield* Config.String("HELM_MAC_SIGN_IDENTITY").pipe(
+    Config.withDefault(""),
+  );
+  if (platform === "mac" && !signed && helmSignIdentity) {
     const path = yield* Path.Path;
     buildConfig.afterPack = path.join(yield* RepoRoot, "scripts/helm-sign-mac-local.ts");
   }

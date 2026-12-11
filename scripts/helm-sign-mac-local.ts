@@ -1,13 +1,10 @@
+// oxlint-disable effecttsgo/node-builtin-import -- an electron-builder hook, run outside Effect.
 import * as NodeChildProcess from "node:child_process";
 import * as NodePath from "node:path";
 
-// Helm fork: signs the packed Helm.app with the developer's own Apple
-// Development certificate (HELM_MAC_SIGN_IDENTITY, e.g. "Apple Development:
-// Name (ID)") before electron-builder makes the DMG. Not notarized: this is for
-// the developer's own Macs. A stable signature lets macOS keep "Always Allow"
-// for Helm's keychain item across rebuilds, which an ad-hoc signature cannot.
-// electron-builder itself only picks Developer ID certificates outside the
-// Mac App Store, so it stays unsigned and this afterPack hook does the work.
+// Helm fork: an afterPack hook that signs Helm.app with the developer's own Apple Development
+// certificate (HELM_MAC_SIGN_IDENTITY), since electron-builder only picks Developer ID ones. Not
+// notarized. A stable signature keeps "Always Allow" for Helm's keychain item across rebuilds.
 export default async function signHelmLocally(context: {
   readonly electronPlatformName: string;
   readonly appOutDir: string;

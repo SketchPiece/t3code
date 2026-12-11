@@ -262,6 +262,7 @@ const requests = new TailnetPairRequests();
 
 class TailnetPairRefused extends Schema.TaggedError<TailnetPairRefused>()("TailnetPairRefused", {
   reason: Schema.String,
+  cause: Schema.optional(Schema.Defect()),
 }) {}
 
 const runTailscaleJson = Effect.fn("HelmTailnetPair.runTailscaleJson")(function* <
@@ -283,7 +284,9 @@ const runTailscaleJson = Effect.fn("HelmTailnetPair.runTailscaleJson")(function*
     );
     if (output !== null) {
       return yield* Schema.decodeEffect(Schema.fromJsonString(schema))(output).pipe(
-        Effect.mapError(() => new TailnetPairRefused({ reason: "unreadable tailscale output" })),
+        Effect.mapError(
+          (cause) => new TailnetPairRefused({ reason: "unreadable tailscale output", cause }),
+        ),
       );
     }
   }
@@ -328,7 +331,7 @@ const requireAccessWrite = Effect.gen(function* () {
   const auth = yield* EnvironmentAuth.EnvironmentAuth;
   const session = yield* auth
     .authenticateHttpRequest(request)
-    .pipe(Effect.mapError(() => new TailnetPairRefused({ reason: "not signed in" })));
+    .pipe(Effect.mapError((cause) => new TailnetPairRefused({ reason: "not signed in", cause })));
   if (!session.scopes.includes(AuthAccessWriteScope)) {
     return yield* new TailnetPairRefused({ reason: "access:write required" });
   }

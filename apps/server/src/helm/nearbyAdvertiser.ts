@@ -54,6 +54,7 @@ export const nearbyAdvertiserLayer = Layer.effectDiscard(
       return yield* Effect.fail("dns-sd exited");
     }).pipe(
       Effect.scoped,
+      // oxlint-disable-next-line t3code/no-unbounded-retry -- advertises for as long as the setting is on; turning it off interrupts.
       Effect.retry(Schedule.spaced(Duration.seconds(30))),
       Effect.catchCause((cause) => Effect.logWarning("helm nearby advertising stopped", cause)),
     );

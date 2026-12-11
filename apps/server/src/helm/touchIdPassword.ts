@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off globalTimers:off -- a long-lived helper process.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-timers -- a long-lived helper process.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";

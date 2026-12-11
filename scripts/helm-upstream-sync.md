@@ -89,7 +89,7 @@ In the sync worktree, after the merge is committed:
 ```sh
 T3CODE_PROJECT_ROOT=~/Documents/Projects/t3code node scripts/setup-worktree.ts
 PATH="$PWD/node_modules/.bin:$PATH"
-vp run --filter t3 --filter @t3tools/web --filter @t3tools/desktop typecheck
+vp run check apps/server apps/web apps/desktop packages scripts
 vp test run apps/server/src/helm packages/client-runtime/src/voice-input
 ```
 

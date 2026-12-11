@@ -1,5 +1,8 @@
 import type { VoiceRecorder, VoiceRecorderStatus } from "@t3tools/client-runtime/voice-input";
 
+/** The server uploads a clip whole and waits 90 seconds for its text, so takes stay short. */
+const RECORDING_LIMIT_SECONDS = 5 * 60;
+
 /** Container the clip is recorded in; the server picks the decoder by file extension. */
 export type VoiceRecordingFormat = {
   /** Passed to MediaRecorder; may carry a codecs parameter. */
@@ -121,7 +124,7 @@ export class BrowserVoiceRecorder implements VoiceRecorder {
     }
   }
 
-  record(options: { readonly forDuration: number }): void {
+  record(): void {
     const recorder = this.mediaRecorder;
     if (!recorder || recorder.state !== "inactive") return;
     recorder.start();
@@ -130,7 +133,7 @@ export class BrowserVoiceRecorder implements VoiceRecorder {
       void this.stop().then(() =>
         this.onStatus({ isFinished: true, hasError: false, error: null, url: this.uri }),
       );
-    }, options.forDuration * 1_000);
+    }, RECORDING_LIMIT_SECONDS * 1_000);
   }
 
   stop(): Promise<void> {

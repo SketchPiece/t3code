@@ -1,5 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off globalTimers:off -- a small file store the startup
-// attachment sweep also reads synchronously; writes coalesce on a plain timer.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-timers -- a small file store the startup sweep also reads synchronously; writes coalesce on a plain timer.
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 

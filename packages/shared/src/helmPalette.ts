@@ -1,10 +1,8 @@
 import type { ThemeColors } from "./themePalettes.ts";
 
-// Helm fork: the "Bakelite" palette (bakelite and
-// lamp). It replaces T3 Code's stock palette, so every client wears it with no
-// theme installed. Dark is flat bakelite, light is the ivory casing. The amber
-// lamp is the action color (send, switches, sliders, links); signal red is kept
-// for errors and stop so it never competes with an action.
+// Helm fork: the "Bakelite" palette, in place of T3 Code's stock one on every client. Dark is flat
+// bakelite, light the ivory casing. The amber lamp is the action color; signal red is kept for
+// errors and stop so it never competes with an action.
 
 export const HELM_DARK_THEME_COLORS: ThemeColors = {
   searchMatchBackground: "#6b4f1f",

@@ -47,6 +47,7 @@ process.stdin.on("data", (chunk) => {
 `;
 
 const authLayer = (scopes: ReadonlyArray<AuthEnvironmentScope>) =>
+  // oxlint-disable-next-line t3code/no-mock-soup-in-tests -- the route only needs a session with chosen scopes.
   Layer.mock(EnvironmentAuth.EnvironmentAuth, {
     authenticateWebSocketUpgrade: () =>
       Effect.succeed({

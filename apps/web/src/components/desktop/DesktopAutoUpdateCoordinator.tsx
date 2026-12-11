@@ -64,6 +64,7 @@ function DesktopAutoUpdateRunner() {
 
   // Watch input and re-check the idle clock on a slow timer, only while a
   // downloaded update waits. The clock starts when the wait does.
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- watches window input and an idle timer while an update waits.
   useEffect(() => {
     if (!installPending) return;
     lastInputAtRef.current = Date.now();
@@ -92,6 +93,7 @@ function DesktopAutoUpdateRunner() {
         ? state?.availableVersion
         : null;
 
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- starts the native updater when its state calls for it.
   useEffect(() => {
     const bridge = window.desktopBridge;
     if (!bridge || (step !== "download" && step !== "install")) return;

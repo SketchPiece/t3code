@@ -1,19 +1,7 @@
-// Renderer half of the Helm launch check (scripts/helm-smoke-mac.sh).
-//
-// The launched app keeps its process and its backend up even when React has
-// crashed into the "Something went wrong." screen, so the process check alone
-// passes a broken build. This attaches to the window over the DevTools
-// protocol and walks the screens an update lands on:
-//
-//   1. whatever route the profile restores (an update restarts into it);
-//   2. a new thread draft (mod+N);
-//   3. the first thread in the sidebar;
-//   4. settings.
-//
-// A screen fails when it shows the root error view, or when React reports an
-// error (render loops, hook order and the like) while it is open.
-//
-//   node scripts/helm-smoke-renderer.ts <devtools port>
+// oxlint-disable effecttsgo/global-console, effecttsgo/global-date, effecttsgo/global-timers, effecttsgo/global-fetch -- a standalone release check, run outside Effect.
+// Renderer half of the Helm launch check (helm-smoke-mac.sh). The app keeps running after React
+// crashes, so this walks the restored route, a new draft, a thread and settings over DevTools.
+// A screen fails on the root error view or a React error. Usage: node helm-smoke-renderer.ts <port>
 
 const port = Number(process.argv[2]);
 if (!Number.isInteger(port) || port <= 0) {

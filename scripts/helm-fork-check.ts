@@ -1,20 +1,12 @@
-// Helm: after an upstream merge, lists Helm's own lines that the merge lost.
-//
-// Helm's changes are the lines `helm` adds on top of the upstream nightly it was last
-// merged with. Each of them should still be somewhere in the merged tree; one that isn't
-// was either adapted on purpose while resolving a conflict or dropped by mistake (on
-// 2026-10-22 a merge dropped the effect that reports the open thread to Helm Mobile;
-// imports stayed, typecheck and smoke passed, and the phone's remote just vanished).
-//
-// Usage, in the sync worktree with the merge committed:
-//   node scripts/helm-fork-check.ts            # HEAD is the merge: HEAD^1 is helm, HEAD^2 upstream
-//   node scripts/helm-fork-check.ts <before> <after> <upstream>
-// Exit code 1 when something is missing.
+// oxlint-disable effecttsgo/global-console, effecttsgo/node-builtin-import -- a standalone maintainer script, run outside Effect.
+// Helm: after an upstream merge, lists Helm's own lines the merged tree no longer has: adapted on
+// purpose or dropped by mistake. Exits 1 when something is missing. With the merge at HEAD:
+//   node scripts/helm-fork-check.ts [<before> <after> <upstream>]   (HEAD^1 HEAD HEAD^2)
 
-import { execFileSync } from "node:child_process";
+import * as NodeChildProcess from "node:child_process";
 
 const git = (...args: string[]) =>
-  execFileSync("git", args, {
+  NodeChildProcess.execFileSync("git", args, {
     encoding: "utf8",
     maxBuffer: 512 * 1024 * 1024,
     stdio: ["ignore", "pipe", "ignore"],

@@ -66,15 +66,10 @@ import {
 } from "./draftSyncLogic";
 import { canSendDrafts, handleDraftEvents, sendDraft } from "./draftSyncConnection";
 
-// Helm fork: unsent drafts shared by Helm and Helm Mobile (contracts/helmDrafts.ts). Every
-// environment's `helm.subscribe` (topic "drafts") feeds its drafts into the composer draft store, and local
-// edits go back with `helm.command` ("drafts.set") a moment after typing stops.
-// - A server thread's draft is keyed by its thread id; a project's new thread not sent yet (its
-//   newest draft session with something in it) by "project:<projectId>".
-// - Words, pictures and files are shared. Terminal output, review comments, preview annotations,
-//   thread contexts and model or mode picks stay on this machine.
-// - Each environment remembers (localStorage) a stamp of every draft as it was when last in sync.
-//   A draft whose stamp changed was edited here since and wins; otherwise the server's is the truth.
+// Helm fork: unsent drafts shared by Helm and Helm Mobile (contracts/helmDrafts.ts). A new thread's
+// draft is keyed "project:<projectId>". Only words, pictures and files are shared. localStorage
+// keeps a stamp of each draft as last synced: a changed stamp means it was edited here and wins,
+// otherwise the server's draft is the truth.
 
 const PUSH_DELAY_MS = 400;
 const RETRY_DELAY_MS = 5_000;

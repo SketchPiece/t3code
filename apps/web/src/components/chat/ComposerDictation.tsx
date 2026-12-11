@@ -53,6 +53,7 @@ function DictationRecordingStatus({ recorder }: { recorder: BrowserVoiceRecorder
     levels: Array<number>(LEVEL_BAR_COUNT).fill(0),
   }));
 
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- samples the microphone level on a timer while recording.
   useEffect(() => {
     const intervalId = window.setInterval(() => {
       const level = recorder.readLevel();
@@ -96,6 +97,7 @@ export const ComposerDictationBar = memo(function ComposerDictationBar(props: {
   const { state, onCancel } = props;
   const isCapturing = state.phase === "preparing" || state.phase === "recording";
 
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- listens for Escape on the window while recording.
   useEffect(() => {
     if (!isCapturing) return;
     const onKeyDown = (event: KeyboardEvent) => {

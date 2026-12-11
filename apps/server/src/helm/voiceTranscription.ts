@@ -80,6 +80,7 @@ const MIME_BY_EXTENSION: Record<string, string> = {
 };
 
 const TranscriptionResponse = Schema.Struct({ text: Schema.String });
+const isVoiceTranscribeError = Schema.is(VoiceTranscribeError);
 const decodeTranscriptionResponse = Schema.decodeUnknownEffect(TranscriptionResponse);
 
 /** Transcribes a pending uploaded clip and deletes it, whatever the outcome. */
@@ -147,9 +148,7 @@ export const transcribeVoice = Effect.fn("HelmVoice.transcribe")(function* (
     return yield* decodeTranscriptionResponse(yield* response.json);
   }).pipe(
     Effect.mapError((cause) =>
-      Schema.is(VoiceTranscribeError)(cause)
-        ? cause
-        : new VoiceTranscribeError({ reason: "failed", cause }),
+      isVoiceTranscribeError(cause) ? cause : new VoiceTranscribeError({ reason: "failed", cause }),
     ),
     Effect.ensuring(fileSystem.remove(filePath, { force: true }).pipe(Effect.ignore)),
   );

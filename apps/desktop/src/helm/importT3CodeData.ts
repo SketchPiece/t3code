@@ -13,15 +13,9 @@ class T3CodeDatabaseCopyError extends Schema.TaggedError<T3CodeDatabaseCopyError
   { cause: Schema.Defect() },
 ) {}
 
-// Helm fork: replaces Helm's server state with a copy of the official T3 Code
-// install, on request only. The Helm menu's "Import from T3 Code…" leaves a
-// request file and relaunches; this runs before the backend starts, so no
-// server has Helm's database open. Helm's previous state moves into
-// backups/ first, and T3 Code's files are only read.
-//
-// Copied: the database (a VACUUM INTO snapshot, consistent even while T3 Code
-// is running), attachments, and portable preferences. Not copied: the
-// environment id, secrets, sign-in and encrypted connections — two servers
+// Helm fork: replaces Helm's server state with a copy of the official T3 Code install, when the Helm
+// menu asked for it. Runs before the backend starts, so no server has the database open. The
+// environment id, secrets, sign-in and encrypted connections are never copied: two servers
 // sharing those would fight over one identity.
 
 const COPIED_FILES = ["settings.json", "keybindings.json", "client-settings.json"] as const;

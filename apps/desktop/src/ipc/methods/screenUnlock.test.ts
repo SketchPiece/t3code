@@ -9,6 +9,7 @@ import { getScreenUnlockEnabled, setScreenUnlockEnabled } from "./screenUnlock.t
 const layer = (platform: NodeJS.Platform) =>
   Layer.mergeAll(
     DesktopAppSettings.layerTest(),
+    // oxlint-disable-next-line t3code/no-mock-soup-in-tests -- the handler reads only the platform.
     Layer.mock(DesktopEnvironment.DesktopEnvironment, {
       platform,
     } as DesktopEnvironment.DesktopEnvironment["Service"]),
