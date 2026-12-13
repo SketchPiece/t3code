@@ -16,13 +16,6 @@ export const HelmClientSettingsFields = {
   helmDraftSyncEnabled: on,
 };
 
-export const HelmClientSettingsPatchFields = {
-  helmDictationEnabled: patch,
-  t3LocalDictationEnabled: patch,
-  helmRemoteEnabled: patch,
-  helmDraftSyncEnabled: patch,
-};
-
 /** Per server. */
 export const HelmServerSettingsFields = {
   helmNearbyEnabled: on,
