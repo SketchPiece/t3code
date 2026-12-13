@@ -7,6 +7,8 @@ import * as Exit from "effect/Exit";
 import * as Layer from "effect/Layer";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- The stub environment needs a plain sync path value.
+import * as NodePath from "node:path";
 import * as HttpClient from "effect/http/HttpClient";
 import { ChildProcessSpawner } from "effect/process";
 import * as NetService from "@t3tools/shared/Net";
@@ -117,6 +119,9 @@ const runStubbedDesktop = (stub: StubbedDesktop) =>
           isDevelopment: false,
           isPackaged: true,
           stateDir: "/isolated/userdata",
+          // Helm fork: startup looks for a T3 Code import request under the home directory.
+          homeDirectory: "/isolated/home",
+          path: NodePath.posix,
           configuredBackendPort: Option.some(3773),
           defaultDesktopSettings: { serverExposureMode: "local-only" },
           ...stub.environment,

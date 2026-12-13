@@ -95,9 +95,10 @@ describe("Regressions: Selection Restart & Workspace Handoff", () => {
               ),
             );
             if (exclusive) {
+              // Helm fork: the handoff call asked for this detach and it succeeded, so it completes.
               assert.equal(
                 p.turnItems.find((item) => item.id === handoffToolId)?.status,
-                "interrupted",
+                "completed",
               );
             }
           }),
