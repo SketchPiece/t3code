@@ -177,6 +177,8 @@ export function backgroundPolicyTestLayer(
     reportClientActivity: () => Effect.void,
     removeRpcClient: () => Effect.void,
     snapshot: Effect.die(new Error("Unexpected call to BackgroundPolicy.snapshot")),
+    // Helm fork: BackgroundPolicy streams its snapshot to Helm Mobile.
+    subscribe: Effect.die(new Error("Unexpected call to BackgroundPolicy.subscribe")),
     shouldRunScopeWork: () => Effect.succeed(true),
     shouldRunOpportunisticWork: Effect.succeed(true),
     shouldRunHostWork: Effect.succeed(true),
