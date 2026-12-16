@@ -62,11 +62,21 @@ import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import { Command, Flag } from "effect/cli";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import { helmBrandText } from "@t3tools/shared/helmBrand";
 import { HELM_DESKTOP_IDENTITY } from "../apps/desktop/src/helm/identity.ts";
 
 const LINUX_ICON_SIZES = [16, 22, 24, 32, 48, 64, 128, 256, 512] as const;
 // Helm fork: own app id, name and schemes (apps/desktop/src/helm/identity.ts).
 const DESKTOP_APP_ID = HELM_DESKTOP_IDENTITY.appId;
+
+// Helm fork: macOS permission dialogs name Helm, as the app does.
+const helmBrandUsageDescriptions = (info: Record<string, unknown>) =>
+  Object.fromEntries(
+    Object.entries(info).map(([key, value]) => [
+      key,
+      key.endsWith("UsageDescription") && typeof value === "string" ? helmBrandText(value) : value,
+    ]),
+  );
 const APPLE_TEAM_ID_PATTERN = /^[A-Z0-9]{10}$/u;
 
 const BuildPlatform = Schema.Literals(["mac", "linux", "win"]);
@@ -3060,7 +3070,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       target: target === "dmg" ? [target, "zip"] : [target],
       icon: "icon.icns",
       category: "public.app-category.developer-tools",
-      extendInfo: {
+      extendInfo: helmBrandUsageDescriptions({
         // macOS 26 offers Messages/Mail codes in every text field unless opted out.
         NSAutoFillRequiresTextContentTypeForOneTimeCodeOnMac: true,
         NSLocalNetworkUsageDescription:
@@ -3093,7 +3103,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
             LSItemContentTypes: ["public.html", "public.xhtml"],
           },
         ],
-      },
+      }),
       protocols: [
         {
           name: HELM_DESKTOP_IDENTITY.productName,
