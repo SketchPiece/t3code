@@ -392,6 +392,11 @@ describe("DesktopBackendPool", () => {
       const errorBox = yield* Deferred.make<string>();
       yield* Effect.gen(function* () {
         yield* (yield* (yield* DesktopBackendPool.DesktopBackendPool).primary).start;
+        // Helm fork: a quitting desktop may still own the home, so the pool retries before it reports.
+        yield* Effect.repeat(
+          TestClock.adjust("10 seconds").pipe(Effect.andThen(Deferred.isDone(errorBox))),
+          { until: (shown) => shown, times: 20 },
+        );
         const message = yield* Deferred.await(errorBox);
         assert.include(message, '--base-dir "/home/me/.t3"');
         assert.notInclude(message, "/test-home");
