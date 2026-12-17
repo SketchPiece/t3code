@@ -300,6 +300,7 @@ import {
 } from "../sidebarPendingFileDropStore";
 import {
   composerDraftHasNonPromptContent,
+  composerDraftHasUserContent,
   type ComposerFileAttachment,
   type ComposerImageAttachment,
   type DraftThreadEnvMode,
