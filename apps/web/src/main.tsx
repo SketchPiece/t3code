@@ -7,7 +7,7 @@ import "./index.css";
 // Helm fork: Helm type and touches (helm/helm.css).
 import "./helm/helm.css";
 
-import { trackKeyboardLayout } from "./keyboardLayout";
+import { trackKeyboardLayout } from "@t3tools/shared/keyboardLayout";
 import { hasCloudPublicConfig, resolveCloudPublicConfig } from "./cloud/publicConfig";
 import { isElectron } from "./env";
 import { startAppServices } from "./appInit";

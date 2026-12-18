@@ -1,8 +1,11 @@
+import { setHelmStandardColors } from "@t3tools/shared/themeColors";
+
 // Helm fork: Settings → Helm → "Helm look", the Bakelite palette and IBM Plex type. Kept in
 // local storage beside the theme, not in client settings, so the first paint already has it.
 const STORAGE_KEY = "helm:look";
 
 let enabled = read();
+setHelmStandardColors(enabled);
 
 function read(): boolean {
   try {
@@ -24,6 +27,7 @@ export function applyHelmLook(): void {
 
 export function setHelmLookEnabled(next: boolean): void {
   enabled = next;
+  setHelmStandardColors(next);
   try {
     globalThis.localStorage?.setItem(STORAGE_KEY, next ? "on" : "off");
   } catch {
