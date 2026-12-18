@@ -1,7 +1,7 @@
 import { type HelmDraft, type HelmDraftAttachment, helmDraftIsEmpty } from "@t3tools/contracts";
 import { collectComposerContextReferences } from "@t3tools/shared/composerContextReferences";
 
-import { stripInlineContextReferences } from "../lib/composerContextReferences";
+import { stripInlineContextReferences } from "@t3tools/client-runtime/composer-editor/inline-context-references";
 
 // Helm fork: the pure half of draft sync (draftSync.ts). What a local draft looks like to the
 // other device, when it counts as edited since it was last in sync, and what to do with each draft
